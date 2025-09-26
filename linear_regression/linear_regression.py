@@ -8,9 +8,10 @@ from sklearn.compose import ColumnTransformer
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.model_selection import train_test_split
 from sklearn.linear_model import LinearRegression
-from dotenv import load_dotenv,get_key, set_key
+from dotenv import load_dotenv, get_key, set_key
 
 load_dotenv()
+
 
 class KaggleDatasetLoader:
     @staticmethod
@@ -30,6 +31,7 @@ class KaggleDatasetLoader:
 
         return pd.read_csv(dataset_path)
 
+
 class DataEncoder:
     @staticmethod
     def process_categorical_features(df):
@@ -39,17 +41,16 @@ class DataEncoder:
         categorical_features = x.select_dtypes(include='object').columns
         preprocessor = ColumnTransformer(
             transformers=[
-                ('categorial', OneHotEncoder(drop='first', handle_unknown='ignore'), categorical_features),
+                ('categorical', OneHotEncoder(drop='first', handle_unknown='ignore'), categorical_features),
             ],
-            remainder = 'passthrough'
+            remainder='passthrough'
         )
         x_encoded = preprocessor.fit_transform(df)
         x_encoded = pd.DataFrame(x_encoded, columns=preprocessor.get_feature_names_out())
-        x_train,  x_test, y_train,  y_test =  train_test_split(
-            x, y,
+        x_train, x_test, y_train, y_test = train_test_split(
+            x_encoded, y,
             test_size=0.2,
-            random_state=42,
-            stratify=y
+            random_state=42
         )
         return x_train, x_test, y_train, y_test
 
@@ -59,6 +60,7 @@ def main():
     x_train, x_test, y_train, y_test = DataEncoder.process_categorical_features(dataset)
     reg = LinearRegression().fit(x_train, y_train)
     print(reg.score(x_test, y_test))
+
 
 if __name__ == "__main__":
     main()
